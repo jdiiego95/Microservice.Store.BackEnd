@@ -1,0 +1,10 @@
+CREATE TABLE [dbo].[Product]
+(
+	[Id] SMALLINT NOT NULL IDENTITY(1,1),
+    [Name] NVARCHAR(100) NOT NULL,
+    [Price] DECIMAL(10,2) NOT NULL,
+    [Stock] INT NOT NULL,
+    [CreationDate] DATETIME NOT NULL,
+    CONSTRAINT [PK_Product] PRIMARY KEY ([Id]),
+    CONSTRAINT [UQ_Product_Name] UNIQUE NONCLUSTERED ([Name] ASC)
+)
