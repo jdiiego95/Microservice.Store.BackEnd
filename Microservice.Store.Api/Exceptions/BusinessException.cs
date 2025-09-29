@@ -150,4 +150,20 @@ namespace Microservice.Store.Api.Exceptions
         {
         }
     }
+
+    /// <summary>
+    /// Exception thrown when attempting to create a generic field that already exists.
+    /// </summary>
+    public class GenericFieldException : BusinessException
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GenericFieldException"/> class.
+        /// </summary>
+        /// <param name="GenericField">The name of the generic field that already exists.</param>
+        public GenericFieldException(string GenericField)
+            : base(string.Format(CultureInfo.CurrentCulture, Resources.GenericField, GenericField))
+        {
+            StatusCode = StatusCodes.Status409Conflict;
+        }
+    }
 }

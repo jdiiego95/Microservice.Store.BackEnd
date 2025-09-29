@@ -8,11 +8,12 @@ using Microservice.Store.Api.Services;
 using Microservice.Store.Api.Clients.Interfaces;
 using Microservice.Store.Api.Clients;
 using Microservice.Store.Api.Exceptions;
+using Microservice.Store.Api.Configuration;
 
 namespace Microservice.Store.Api
 {
     /// <summary>
-    /// The main program class for Microservice Store API.
+    /// The main program class for Store API.
     /// </summary>
     internal class Program
     {
@@ -43,6 +44,8 @@ namespace Microservice.Store.Api
             builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
 
             ConfigureConnectionDataBase(builder);
+            ConfigureApiSettings(builder);
+            ConfigureHttpClients(builder);
             ConfigureServices(builder);
             ConfigureClients(builder);
             ConfigureCorsPolicy(builder);
@@ -87,10 +90,9 @@ namespace Microservice.Store.Api
                 {
                     Title = "Microservice Store API",
                     Version = "v1",
-                    Description = "API para gestión de productos de inventario"
+                    Description = "API para gestión de productos, facturas y operaciones de tienda"
                 });
 
-                // Include XML comments if available
                 var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
                 if (File.Exists(xmlPath))
@@ -114,12 +116,43 @@ namespace Microservice.Store.Api
         }
 
         /// <summary>
+        /// Configures API settings from appsettings.json.
+        /// </summary>
+        /// <param name="builder">The web application builder.</param>
+        private static void ConfigureApiSettings(WebApplicationBuilder builder)
+        {
+            builder.Services.Configure<ApiSettings>(
+                builder.Configuration.GetSection(ApiSettings.SectionName));
+        }
+
+        /// <summary>
+        /// Configures HTTP clients for external APIs.
+        /// </summary>
+        /// <param name="builder">The web application builder.</param>
+        private static void ConfigureHttpClients(WebApplicationBuilder builder)
+        {
+            builder.Services.AddHttpClient("BancolombiaApi", client =>
+            {
+                var apiSettings = builder.Configuration
+                    .GetSection(ApiSettings.SectionName)
+                    .Get<ApiSettings>();
+
+                if (apiSettings?.BancolombiaApi?.BaseUrl != null)
+                {
+                    client.BaseAddress = new Uri(apiSettings.BancolombiaApi.BaseUrl);
+                    client.DefaultRequestHeaders.Add("Accept", "application/json");
+                }
+            });
+        }
+
+        /// <summary>
         /// Configures the services for the application.
         /// </summary>
         /// <param name="builder">The web application builder.</param>
         private static void ConfigureServices(WebApplicationBuilder builder)
         {
             builder.Services.AddTransient<IProductService, ProductService>();
+            builder.Services.AddTransient<IInvoiceService, InvoiceService>();
         }
 
         /// <summary>
@@ -132,6 +165,18 @@ namespace Microservice.Store.Api
             {
                 var context = provider.GetRequiredService<MainContext>();
                 return new ProductClient(context);
+            });
+
+            builder.Services.AddTransient<IInvoiceClient>(provider =>
+            {
+                var context = provider.GetRequiredService<MainContext>();
+                return new InvoiceClient(context);
+            });
+
+            builder.Services.AddTransient<IInvoiceProductClient>(provider =>
+            {
+                var context = provider.GetRequiredService<MainContext>();
+                return new InvoiceProductClient(context);
             });
         }
 

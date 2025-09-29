@@ -144,4 +144,7 @@
   <data name="EntityDeleteSuccessfully" xml:space="preserve">
     <value>El registro se ha eliminado correctamente.</value>
   </data>
+  <data name="GenericField" xml:space="preserve">
+    <value>{0}</value>
+  </data>
 </root>

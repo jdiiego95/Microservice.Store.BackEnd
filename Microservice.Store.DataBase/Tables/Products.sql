@@ -1,4 +1,4 @@
-CREATE TABLE [dbo].[Product]
+CREATE TABLE [dbo].[Products]
 (
 	[Id] SMALLINT NOT NULL IDENTITY(1,1),
     [Name] NVARCHAR(100) NOT NULL,

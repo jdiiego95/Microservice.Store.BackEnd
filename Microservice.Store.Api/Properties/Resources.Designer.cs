@@ -156,5 +156,16 @@ namespace Microservice.Store.Api.Properties
                 return ResourceManager.GetString("GeneralApplicationError", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        internal static string GenericField
+        {
+            get
+            {
+                return ResourceManager.GetString("GenericField", resourceCulture);
+            }
+        }
     }
 }
